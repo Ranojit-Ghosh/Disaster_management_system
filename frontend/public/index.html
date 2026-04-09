@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Disaster Management Map</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <!-- Firebase (V8) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+  <!-- FontAwesome for precise vector UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../src/css/style.css" />
+</head>
+
+<body>
+
+  <!-- 🧊 SIDE PANEL -->
+  <div id="sidePanel" class="side-panel">
+
+    <!-- Info box functioning for both Guests and Users -->
+    <div id="userInfo" class="user-info">
+      <div class="user-details">
+        <i class="fas fa-user-circle"></i>
+        <span id="displayUserName">Guest</span>
+      </div>
+
+      <!-- Login Button for Guests -->
+      <button id="loginIconBtn"
+        onclick="document.getElementById('authModal').classList.remove('hidden'); switchAuthTab('login');"
+        title="Log In / Sign Up"
+        style="background: rgba(0, 245, 160, 0.1); border: 1px solid rgba(0, 245, 160, 0.3); color: #00f5a0; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;">
+        <i class="fas fa-sign-in-alt"></i>
+      </button>
+
+      <!-- Logout Button for Logged in Users -->
+      <button id="logoutIconBtn" onclick="signOutUser()" class="logout-btn hidden" title="Sign Out">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+
+    <div class="location-box">
+      <div class="timeline">
+        <div class="dot-start"></div>
+        <div class="line"></div>
+        <div class="dot-end">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="#ff4d4d">
+            <path
+              d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+          </svg>
+        </div>
+      </div>
+      <div class="inputs">
+        <input type="text" id="startInput" class="fixed-input" value="CURRENT LOCATION" readonly autocomplete="off">
+        <input type="text" id="destinationInput" placeholder="Destination" autocomplete="off">
+      </div>
+    </div>
+
+    <!-- Hidden until Destination is entered -->
+    <div id="section-vehicles" class="hidden-section">
+      <h2 id="vehicleTitle" class="section-title">Choose Vehicle</h2>
+
+      <div class="vehicle-switch">
+        <button id="btn-cycle" onclick="selectVehicle('cycle')" data-tooltip="Cycle">🚲</button>
+        <button id="btn-bike" onclick="selectVehicle('bike')" data-tooltip="Bike">🏍️</button>
+        <button id="btn-car" onclick="selectVehicle('car')" data-tooltip="Car">🚗</button>
+        <button id="btn-traveller" onclick="selectVehicle('traveller')" data-tooltip="Traveller">🚐</button>
+        <button id="btn-truck" onclick="selectVehicle('truck')" data-tooltip="Truck">🚛</button>
+      </div>
+
+      <div class="action-row">
+        <button id="routeBtn" class="primary-btn" onclick="findRoute()">Find Route</button>
+        <button id="uploadBtn" class="secondary-btn" onclick="handleUploadClick()">
+          Update Road
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Hidden until Find Route is clicked -->
+    <div id="section-status" class="hidden-section">
+      <h2 class="section-title">Road Status</h2>
+      <div id="waterGuide"></div>
+
+    </div>
+
+  </div>
+
+  <!-- 🔐 AUTH MODAL -->
+  <div id="authModal" class="modal-overlay hidden">
+    <div class="modal-content glass-bg">
+      <div class="modal-header">
+        <h2 id="authModalTitle">Sign Up</h2>
+        <button class="close-modal" onclick="closeAuthModal()">&times;</button>
+      </div>
+
+      <div id="modalTabs" class="modal-tabs">
+        <button id="signUpTab" class="tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+        <button id="logInTab" class="tab-btn active" onclick="switchAuthTab('login')">Log In</button>
+      </div>
+
+      <form id="authForm" onsubmit="return false;">
+        <!-- Fields shown for BOTH Sign Up and Log In now -->
+        <div class="form-group" id="nameGroup">
+          <label>FULL NAME</label>
+          <input type="text" id="userName" placeholder="Enter your details" autocomplete="name">
+        </div>
+
+        <div class="form-group hidden" id="genderGroup">
+          <label>GENDER</label>
+          <select id="userGender" class="custom-select">
+            <option value="" disabled selected>Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group hidden" id="ageGroup">
+          <label>AGE</label>
+          <input type="number" id="userAge" placeholder="Enter your Age">
+        </div>
+
+        <div class="form-group">
+          <label>MOBILE NUMBER</label>
+          <div class="phone-input">
+            <div class="country-selector" onclick="toggleCountryList()">
+              <span id="selectedFlag">🇮🇳</span>
+              <span id="selectedCode">+91</span>
+              <i class="fas fa-chevron-down"></i>
+
+              <ul id="countryList" class="country-list hidden">
+                <!-- Populated by JS -->
+              </ul>
+            </div>
+            <input type="tel" id="phoneNumber" placeholder="Enter your mobile number" autocomplete="tel-national">
+          </div>
+        </div>
+
+        <div id="otpSection" class="form-group hidden">
+          <label>VERIFICATION CODE (OTP)</label>
+          <div class="otp-input-wrapper">
+            <input type="text" id="otpCode" placeholder="Enter OTP">
+            <button id="sendOtpBtn" onclick="requestOTP()">Send OTP</button>
+          </div>
+        </div>
+
+        <div id="recaptcha-container"></div>
+
+        <button id="authSubmitBtn" class="submit-btn" onclick="handleAuthSubmit()">Continue</button>
+      </form>
+
+      <!-- 📝 PROFILE DETAILS STEP (Hidden by Default) -->
+      <div id="profileStep" class="hidden">
+        <div class="form-group">
+          <label>FULL NAME</label>
+          <input type="text" id="profileName" placeholder="Saptarsha">
+        </div>
+
+        <div class="form-group">
+          <label>GENDER</label>
+          <select id="profileGender" class="custom-select">
+            <option value="" disabled selected>Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>AGE</label>
+          <input type="number" id="profileAge" placeholder="25">
+        </div>
+
+        <div class="form-group">
+          <label>MOBILE NUMBER</label>
+          <input type="text" id="profilePhone" readonly style="opacity: 0.6; cursor: not-allowed;">
+        </div>
+
+        <button id="profileSubmitBtn" class="submit-btn" onclick="saveProfileDetails()">Complete Profile</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 📤 UPLOAD DETAILS MODAL -->
+  <div id="uploadDetailsModal" class="modal-overlay hidden">
+    <div class="modal-content glass-bg">
+      <div class="modal-header">
+        <h2 style="font-size: 20px;">Upload Details</h2>
+        <button class="close-modal" onclick="closeUploadModal()">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label>Do you want to update road?</label>
+        <div style="display: flex; gap: 10px; margin-top: 5px;">
+          <button id="updateRoadYes" class="secondary-btn" onclick="toggleRoadUpdate(true)" style="flex:1;">Yes</button>
+          <button id="updateRoadNo" class="secondary-btn active" onclick="toggleRoadUpdate(false)"
+            style="flex:1;">No</button>
+        </div>
+      </div>
+
+      <div id="roadUpdateSpecifics" class="hidden" style="margin-top: 15px;">
+        <div class="form-group">
+          <label>Current Location</label>
+          <input type="text" value="CURRENT LOCATION" readonly style="background: rgba(15,23,42,0.8); opacity: 0.8;">
+        </div>
+
+        <div class="form-group">
+          <label>Waterlevel</label>
+          <select id="updateWaterLevel" class="custom-select">
+            <option value="yellow">Yellow</option>
+            <option value="orange">Orange</option>
+            <option value="red">Red</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Upload Image</label>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <input type="file" id="roadImage" accept="image/*" onchange="toggleClearImageBtn()"
+              style="flex: 1; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+            <button id="clearImageBtn" onclick="clearRoadImage()" class="hidden"
+              style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #f87171; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; line-height: 1;">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="uploadSubmitBtn" class="submit-btn" onclick="submitUploadDetails()">Submit</button>
+    </div>
+  </div>
+
+  <!-- 🎨 DRAWING TOOLBAR -->
+  <div id="drawingToolbar" class="drawing-toolbar hidden">
+    <button class="draw-tool" data-color="green" onclick="selectDrawColor('green')" title="Green">🟢</button>
+    <button class="draw-tool" data-color="yellow" onclick="selectDrawColor('yellow')" title="Yellow">🟡</button>
+    <button class="draw-tool" data-color="orange" onclick="selectDrawColor('orange')" title="Orange">🟠</button>
+    <button class="draw-tool" data-color="red" onclick="selectDrawColor('red')" title="Red">🔴</button>
+    <button class="draw-tool eraser" onclick="selectDrawColor('eraser')" title="Eraser">🧹</button>
+    <button class="draw-tool finish" onclick="finishDrawing()" title="Finish">✅</button>
+  </div>
+
+  <!-- 🗺️ MAP -->
+  <div id="map"></div>
+
+  <!-- 🔥 SCRIPT ORDER VERY IMPORTANT -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script src="../src/js/firebase.js"></script>
+  <script src="../src/js/auth.js"></script>
+  <script src="../src/js/map.js"></script>
+  <script src="../src/js/routing.js"></script>
+</body>
+
+</body>
+
+</html>

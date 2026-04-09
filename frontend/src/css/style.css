@@ -1,0 +1,865 @@
+/* =========================
+   GLOBAL
+========================= */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  background: #0f172a;
+}
+
+/* =========================
+   MAP
+========================= */
+#map {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100%;
+  z-index: 1;
+}
+
+/* =========================
+   VEHICLE SCREEN
+========================= */
+.vehicle-screen {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, #0f172a, #020617);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  color: white;
+}
+
+.vehicle-grid {
+  display: flex;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.vehicle-card {
+  padding: 18px 28px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 16px;
+}
+
+.vehicle-card:hover {
+  transform: translateY(-8px) scale(1.08);
+  box-shadow: 0 0 25px #00f5a0;
+}
+
+/* =========================
+   SIDE PANEL (FINAL 🔥)
+========================= */
+.side-panel {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+
+  width: 230px; /* increased to prevent button border clipping */
+  padding: 12px;
+
+  border-radius: 12px;
+
+  background: #242c31; /* slate dark color */
+  border: 1px solid rgba(255,255,255,0.05);
+
+  box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+
+  color: white;
+  z-index: 1000;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  animation: floatIn 0.4s ease;
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================
+   HEADINGS
+========================= */
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  margin: 15px 0 5px 0;
+}
+#vehicleTitle {
+  font-size: 14px;
+  margin: 10px 0 5px 0;
+}
+
+/* =========================
+   VEHICLE SWITCH
+========================= */
+.vehicle-switch {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+
+.vehicle-switch button {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  font-size: 18px; /* increased to make emojis readable */
+  border: 1px solid rgba(255,255,255,0.05);
+
+  background: #3a454d;
+  color: white;
+
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s, background 0.2s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.vehicle-switch button.active {
+  border: 1px solid #00f5a0;
+  background: #1e3a2f !important;
+  color: #00f5a0 !important;
+  box-shadow: inset 0 0 10px rgba(0, 245, 160, 0.4);
+  transform: scale(0.92);
+  z-index: 5;
+}
+
+.vehicle-switch button:hover {
+  box-shadow: 0 0 10px rgba(0, 245, 160, 0.2);
+  background: rgba(0,245,160,0.05);
+  border-color: #00f5a0;
+  color: #00f5a0;
+  transform: scale(0.96); /* Zoom in smoothly like pressing */
+}
+
+.vehicle-switch button:active {
+  transform: scale(0.88); /* More tactile zoom in on click */
+  transition: transform 0.1s;
+}
+/* removed duplicate active classes */
+
+/* =========================
+   LOCATION BOX & TIMELINE
+========================= */
+.location-box {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+.timeline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 15px; /* centers with first input */
+}
+.dot-start {
+  width: 12px;
+  height: 12px;
+  border: 3px solid #00f5a0;
+  border-radius: 50%;
+  background: transparent;
+  box-sizing: border-box;
+}
+.line {
+  width: 2px;
+  height: 28px;
+  background: #fff;
+  margin: 2px 0;
+}
+.dot-end {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.inputs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.side-panel input {
+  width: calc(100% - 16px);
+  padding: 8px;
+
+  border-radius: 8px;
+  border: none;
+
+  background: #3a454d;
+  color: white;
+  font-size: 13px;
+
+  transition: 0.3s;
+}
+
+.side-panel input:focus {
+  outline: 1px solid #00f5a0;
+  background: #4a565f;
+}
+
+.side-panel input.fixed-input {
+  background: transparent;
+  padding-left: 0;
+  color: #a0aab2;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.side-panel input::placeholder {
+  color: rgba(255,255,255,0.6);
+}
+
+/* Fix browser autofill boring white background */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px #3a454d inset !important;
+  -webkit-text-fill-color: white !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* =========================
+   BUTTONS & ACTION ROW
+========================= */
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin: 5px 0; /* Reduced margin to pull up Road Status */
+}
+
+#routeBtn {
+  flex: 1;
+  padding: 12px;
+  margin: 0;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #00d9f5, #00f5a0);
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#routeBtn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 15px rgba(0,255,200,0.4);
+}
+
+.secondary-btn {
+  flex: 0.5; /* Makes it smaller than primary button if needed, or same if flex: 1 */
+  padding: 10px 14px;
+  background: #3a454d;
+  border: 1px solid rgba(0, 245, 160, 0.4);
+  border-radius: 10px;
+  color: white;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+.secondary-btn:hover {
+  background: #1e3a2f;
+  color: #00f5a0;
+  box-shadow: 0 0 15px rgba(0, 245, 160, 0.2);
+}
+
+.auth-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+.auth-buttons button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  color: #fff;
+  transition: 0.3s;
+}
+.login-btn {
+  background: #5a6b75; 
+}
+.login-btn:hover {
+  background: #6b7d87;
+}
+.signup-btn {
+  background: #00f5a0;
+  color: #000 !important;
+}
+.signup-btn:hover {
+  box-shadow: 0 0 15px rgba(0, 245, 160, 0.4);
+}
+
+/* =========================
+   WATER GUIDE
+========================= */
+#waterGuide {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.guide-item {
+  padding: 6px;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+.green { background: rgba(0,255,100,0.2); }
+.yellow { background: rgba(255,255,0,0.2); }
+.orange { background: rgba(255,165,0,0.2); }
+.red { background: rgba(255,0,0,0.2); }
+
+/* =========================
+   LEAFLET ZOOM CONTROLS
+========================= */
+.leaflet-control-zoom {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px; 
+}
+.leaflet-control-zoom a {
+  width: 26px !important;
+  height: 26px !important;
+  line-height: 26px !important;
+  background-color: #4a5a67 !important;
+  color: #fff !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  transition: all 0.3s ease !important;
+  font-size: 14px !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: #1e3a2f !important;
+  color: #00f5a0 !important;
+  border: 1px solid #00f5a0 !important;
+  box-shadow: 0 0 10px rgba(0, 245, 160, 0.4) !important;
+  z-index: 10;
+}
+.leaflet-bar a:first-child {
+  border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+/* =========================
+   PROGRESSIVE DISCLOSURE
+========================= */
+.hidden-section {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.6s ease, opacity 0.6s ease, margin 0.6s ease;
+  margin: 0;
+}
+.hidden-section.visible {
+  max-height: 500px;
+  opacity: 1;
+  margin-top: 5px; /* Halved to pull Roadmap sections closely */
+  overflow: visible; /* Prevents edge tooltips from clipping */
+}
+
+/* =========================
+   GLOWING MAP ELEMENTS
+========================= */
+.custom-div-icon {
+  background: none;
+  border: none;
+}
+.marker-pin {
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  position: absolute;
+  transform: rotate(-45deg);
+  left: 50%;
+  top: 50%;
+  margin: -15px 0 0 -15px;
+}
+.marker-pin::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  margin: 8px 0 0 8px;
+  background: #fff;
+  position: absolute;
+  border-radius: 50%;
+}
+
+.deep-blue-pin {
+  background: #0044ff;
+  animation: marker-glow-blue 2s infinite alternate;
+}
+@keyframes marker-glow-blue {
+  from { box-shadow: 0 0 10px rgba(0, 68, 255, 0.4); }
+  to { box-shadow: 0 0 25px rgba(0, 68, 255, 1); }
+}
+
+.red-pin {
+  background: #ff4d4d;
+  animation: marker-glow-red 2s infinite alternate;
+}
+@keyframes marker-glow-red {
+  from { box-shadow: 0 0 10px rgba(255, 77, 77, 0.4); }
+  to { box-shadow: 0 0 25px rgba(255, 77, 77, 1); }
+}
+
+.glowing-route {
+  filter: drop-shadow(0 0 8px rgba(0, 255, 160, 0.7));
+  animation: glow-pulse 2s infinite alternate;
+}
+@keyframes glow-pulse {
+  from { filter: drop-shadow(0 0 5px rgba(0, 255, 160, 0.4)); }
+  to { filter: drop-shadow(0 0 18px rgba(0, 255, 160, 1)); }
+}
+
+/* =========================
+   CUSTOM TOOLTIPS
+========================= */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #3a454d;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  font-weight: bold;
+  border: 1px solid rgba(0, 245, 160, 0.5);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  animation: tooltip-fade 0.2s 0.1s ease-in-out forwards;
+}
+
+/* Tooltips are now safely protected by overflow: visible on parent sections, naturally centering */
+#uploadBtn[data-tooltip]:hover::after {
+  left: auto;
+  right: 0px; /* Absolutely forbids the tooltip from bleeding over the right panel edge */
+  transform: none;
+}
+
+#btn-cycle[data-tooltip]:hover::after {
+  left: 0px; /* Safely anchors edge elements completely within context */
+  transform: none;
+}
+
+@keyframes tooltip-fade {
+  from { opacity: 0; bottom: 85%; }
+  to { opacity: 1; bottom: 120%; }
+}
+
+/* =========================
+   AUTH MODAL (PREMIUM GLASS)
+========================= */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10001; /* over everything */
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.hidden {
+  display: none !important;
+  opacity: 0;
+}
+
+.glass-bg {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  width: 380px;
+  padding: 30px;
+  border-radius: 20px;
+  position: relative;
+  color: white;
+  animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalScale {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.modal-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  color: #00f5a0;
+}
+
+.close-modal {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 28px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.close-modal:hover {
+  color: #fff;
+}
+
+/* TABS */
+.modal-tabs {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.3s;
+}
+
+.tab-btn.active {
+  color: #00f5a0;
+}
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #00f5a0;
+  box-shadow: 0 0 10px #00f5a0;
+}
+
+/* METHODS */
+.auth-methods {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.method-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.05);
+  color: #94a3b8;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.method-btn.active {
+  background: rgba(0, 245, 160, 0.1);
+  border-color: #00f5a0;
+  color: #fff;
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 15px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: white;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #00f5a0;
+  box-shadow: 0 0 15px rgba(0, 245, 160, 0.2);
+}
+
+/* PHONE INPUT WRAPPER */
+.phone-input {
+  display: flex;
+  gap: 10px;
+}
+
+.country-selector {
+  width: 90px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 0 10px;
+  cursor: pointer;
+  position: relative;
+  font-size: 14px;
+}
+
+.country-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 200px;
+  max-height: 250px;
+  overflow-y: auto;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  margin-top: 5px;
+  padding: 5px 0;
+  list-style: none;
+  z-index: 100;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.country-list li {
+  padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.country-list li:hover {
+  background: rgba(0, 245, 160, 0.1);
+}
+
+/* OTP SECTION */
+.otp-input-wrapper {
+  display: flex;
+  gap: 10px;
+}
+
+#sendOtpBtn {
+  background: #334155;
+  border: none;
+  color: white;
+  padding: 0 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+#sendOtpBtn:hover:not(:disabled) {
+  background: #475569;
+}
+
+#sendOtpBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* SUBMIT BUTTON */
+.submit-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  background: #00f5a0;
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 245, 160, 0.3);
+  transition: all 0.3s;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 245, 160, 0.4);
+}
+
+/* CUSTOM SELECT */
+.custom-select {
+  width: 100%;
+  padding: 12px 15px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  appearance: none; /* Remove browser default arrow */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  cursor: pointer;
+}
+
+.custom-select:focus {
+  outline: none;
+  border-color: #00f5a0;
+  box-shadow: 0 0 15px rgba(0, 245, 160, 0.2);
+}
+
+/* USER INFO & LOGOUT */
+.user-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 15px;
+  border-radius: 12px;
+}
+
+.user-details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #00f5a0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.logout-btn {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.logout-btn:hover {
+  background: #ef4444;
+  color: white;
+  transform: scale(1.1);
+}
+
+/* =========================
+   DRAWING TOOLBAR
+========================= */
+.drawing-toolbar {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(36, 44, 49, 0.9);
+  padding: 10px;
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+  animation: floatIn 0.4s ease;
+}
+
+.drawing-toolbar.hidden {
+  display: none !important;
+}
+
+.draw-tool {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: white;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.draw-tool:hover {
+  background: rgba(0, 245, 160, 0.1);
+  border-color: #00f5a0;
+  transform: scale(1.1);
+}
+
+.draw-tool.active {
+  background: rgba(0, 245, 160, 0.2);
+  border-color: #00f5a0;
+  box-shadow: inset 0 0 10px rgba(0, 245, 160, 0.4);
+}
